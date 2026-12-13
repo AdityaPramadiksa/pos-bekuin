@@ -32,6 +32,7 @@ async function main() {
     update: {},
     create: {
       name: 'Admin Bekuin',
+      avocadoAccess: { create: { shopId: 'alpukat' } },
       username: 'admin',
       role: 'ADMIN',
       passwordHash: await bcrypt.hash(adminPassword, 10),

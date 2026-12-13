@@ -29,6 +29,10 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       {
+        path: '/alpukat',
+        element: lazyPage(() => import('@/features/avocado/Cashier'), 'Cashier'),
+      },
+      {
         path: '/ganti-password',
         element: lazyPage(() => import('@/features/auth/ChangePasswordPage'), 'ChangePasswordPage'),
       },

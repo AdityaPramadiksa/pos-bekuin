@@ -1,3 +1,4 @@
+import { SwitchShop } from '../avocado/SwitchShop';
 import {
   BellRing,
   BookOpen,
@@ -126,6 +127,7 @@ export function AdminMorePage() {
     <>
       <PageHeader title="Lainnya" />
       <div className="mx-auto max-w-xl space-y-5 p-4 md:p-6">
+        <SwitchShop />
         {SECTIONS.map((section) => (
           <section key={section.title}>
             <h2 className="mb-2 px-1 text-xs font-semibold tracking-wide text-stone-500 uppercase">

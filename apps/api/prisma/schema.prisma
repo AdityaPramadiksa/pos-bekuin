@@ -106,16 +106,19 @@ enum CashSessionStatus {
 // ─────────────────────────────── Auth ───────────────────────────────
 
 model User {
-  id                 String    @id @default(cuid())
+  avocadoEntries     AvocadoEntry[]
+  avocadoAccess      AvocadoAccess[]
+  avocadoSales       AvocadoSale[]
+  id                 String          @id @default(cuid())
   name               String
-  username           String    @unique
+  username           String          @unique
   passwordHash       String
-  role               Role      @default(STAFF)
-  isActive           Boolean   @default(true)
-  mustChangePassword Boolean   @default(true)
+  role               Role            @default(STAFF)
+  isActive           Boolean         @default(true)
+  mustChangePassword Boolean         @default(true)
   lastLoginAt        DateTime?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
 
   refreshTokens     RefreshToken[]
   ordersMade        Order[]            @relation("OrderCreator")
@@ -729,4 +732,73 @@ model BankAccount {
   updatedAt     DateTime @updatedAt
 
   @@map("bank_accounts")
+}
+
+model AvocadoShop {
+  entries AvocadoEntry[]
+  phone   String          @default("")
+  address String          @default("")
+  footer  String          @default("")
+  id      String          @id
+  name    String
+  price   Int
+  access  AvocadoAccess[]
+  sales   AvocadoSale[]
+}
+
+model AvocadoAccess {
+  shopId String
+  userId String
+  shop   AvocadoShop @relation(fields: [shopId], references: [id])
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, userId])
+}
+
+model AvocadoSale {
+  allocations Json?
+  phone       String      @default("")
+  address     String      @default("")
+  footer      String      @default("")
+  payment     String?
+  tendered    Int?
+  cost        Int?
+  number      String      @id
+  shopId      String
+  userId      String
+  requestId   String
+  name        String
+  price       Int
+  mode        String
+  input       Int
+  targetGrams Int?
+  actualGrams Int?
+  recalculate Boolean
+  total       Int
+  createdAt   DateTime    @default(now())
+  shop        AvocadoShop @relation(fields: [shopId], references: [id])
+  user        User        @relation(fields: [userId], references: [id])
+
+  @@unique([shopId, userId, requestId])
+  @@index([shopId, createdAt])
+}
+
+model AvocadoEntry {
+  grams     Int?
+  remaining Int?
+  batchId   String?
+  id        String      @id @default(cuid())
+  shopId    String
+  userId    String
+  requestId String
+  kind      String
+  amount    Int
+  payment   String
+  note      String
+  createdAt DateTime    @default(now())
+  shop      AvocadoShop @relation(fields: [shopId], references: [id])
+  user      User        @relation(fields: [userId], references: [id])
+
+  @@unique([shopId, userId, requestId])
+  @@index([shopId, createdAt])
 }
