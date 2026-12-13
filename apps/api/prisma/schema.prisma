@@ -106,16 +106,18 @@ enum CashSessionStatus {
 // ─────────────────────────────── Auth ───────────────────────────────
 
 model User {
-  id                 String    @id @default(cuid())
+  avocadoAccess      AvocadoAccess[]
+  avocadoSales       AvocadoSale[]
+  id                 String          @id @default(cuid())
   name               String
-  username           String    @unique
+  username           String          @unique
   passwordHash       String
-  role               Role      @default(STAFF)
-  isActive           Boolean   @default(true)
-  mustChangePassword Boolean   @default(true)
+  role               Role            @default(STAFF)
+  isActive           Boolean         @default(true)
+  mustChangePassword Boolean         @default(true)
   lastLoginAt        DateTime?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
 
   refreshTokens     RefreshToken[]
   ordersMade        Order[]            @relation("OrderCreator")
@@ -729,4 +731,42 @@ model BankAccount {
   updatedAt     DateTime @updatedAt
 
   @@map("bank_accounts")
+}
+
+model AvocadoShop {
+  id     String          @id
+  name   String
+  price  Int
+  access AvocadoAccess[]
+  sales  AvocadoSale[]
+}
+
+model AvocadoAccess {
+  shopId String
+  userId String
+  shop   AvocadoShop @relation(fields: [shopId], references: [id])
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, userId])
+}
+
+model AvocadoSale {
+  number      String      @id
+  shopId      String
+  userId      String
+  requestId   String
+  name        String
+  price       Int
+  mode        String
+  input       Int
+  targetGrams Int?
+  actualGrams Int?
+  recalculate Boolean
+  total       Int
+  createdAt   DateTime    @default(now())
+  shop        AvocadoShop @relation(fields: [shopId], references: [id])
+  user        User        @relation(fields: [userId], references: [id])
+
+  @@unique([shopId, userId, requestId])
+  @@index([shopId, createdAt])
 }

@@ -1,3 +1,4 @@
+import { AvocadoController } from './avocado/avocado.controller';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -63,6 +64,6 @@ import { UsersModule } from './users/users.module';
     CashSessionsModule,
     ExpensesModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, AvocadoController],
 })
 export class AppModule {}

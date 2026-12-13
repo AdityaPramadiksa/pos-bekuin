@@ -1,3 +1,4 @@
+import { SwitchShop } from '../avocado/SwitchShop';
 import { Bell, KeyRound, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -30,6 +31,7 @@ export function AccountPage() {
             @{user?.username} · {user?.role === 'ADMIN' ? 'Admin' : 'Staff'}
           </p>
         </div>
+        {user?.role === 'STAFF' && <SwitchShop />}
         <PushToggle isAdmin={user?.role === 'ADMIN'} />
         <Link
           to="/ganti-password"
