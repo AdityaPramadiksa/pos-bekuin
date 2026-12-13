@@ -18,3 +18,40 @@ describe('Harga alpukat', () => {
     expect(avocadoQuote({ ...base, mode: 'GRAM', input: 2147483647 })).toBeNull();
   });
 });
+
+import { summarizeAvocado } from '@bekuin/shared';
+import { witaRange } from './finance';
+import { valueLeft } from './stock';
+it('modal kumulatif tetap bulat hingga gram terakhir', () => {
+  const b = { amount: 10000, grams: 3 };
+  expect([3, 2, 1, 0].map((g) => valueLeft(b, g))).toEqual([10000, 6667, 3333, 0]);
+});
+it('kerusakan mengurangi laba, pembelian mengurangi kas', () => {
+  const sale = {
+    number: 'ALP',
+    createdAt: '',
+    total: 23000,
+    cost: 14040,
+    actualGrams: 1170,
+    targetGrams: 1150,
+    payment: 'Tunai',
+  };
+  const base = { id: 'a', createdAt: '', batchId: null, grams: null, note: '', payment: 'Tunai' };
+  const entries = [
+    { ...base, kind: 'Beli buah', amount: 144000 },
+    { ...base, kind: 'Rusak', amount: 3000 },
+    { ...base, kind: 'Operasional', amount: 960 },
+  ];
+  expect(summarizeAvocado({ sales: [sale], entries })).toMatchObject({
+    grams: 1170,
+    profit: 5000,
+    net: -121960,
+  });
+  expect(summarizeAvocado({ sales: [{ ...sale, cost: null }], entries }).profit).toBeNull();
+});
+it('periode mengikuti tengah malam WITA', () => {
+  expect(witaRange({ from: '2026-12-13', to: '2026-12-13' })).toEqual({
+    gte: new Date('2026-12-12T16:00Z'),
+    lt: new Date('2026-12-13T16:00Z'),
+  });
+});

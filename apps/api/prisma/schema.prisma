@@ -106,6 +106,7 @@ enum CashSessionStatus {
 // ─────────────────────────────── Auth ───────────────────────────────
 
 model User {
+  avocadoEntries     AvocadoEntry[]
   avocadoAccess      AvocadoAccess[]
   avocadoSales       AvocadoSale[]
   id                 String          @id @default(cuid())
@@ -734,11 +735,15 @@ model BankAccount {
 }
 
 model AvocadoShop {
-  id     String          @id
-  name   String
-  price  Int
-  access AvocadoAccess[]
-  sales  AvocadoSale[]
+  entries AvocadoEntry[]
+  phone   String          @default("")
+  address String          @default("")
+  footer  String          @default("")
+  id      String          @id
+  name    String
+  price   Int
+  access  AvocadoAccess[]
+  sales   AvocadoSale[]
 }
 
 model AvocadoAccess {
@@ -751,6 +756,13 @@ model AvocadoAccess {
 }
 
 model AvocadoSale {
+  allocations Json?
+  phone       String      @default("")
+  address     String      @default("")
+  footer      String      @default("")
+  payment     String?
+  tendered    Int?
+  cost        Int?
   number      String      @id
   shopId      String
   userId      String
@@ -766,6 +778,26 @@ model AvocadoSale {
   createdAt   DateTime    @default(now())
   shop        AvocadoShop @relation(fields: [shopId], references: [id])
   user        User        @relation(fields: [userId], references: [id])
+
+  @@unique([shopId, userId, requestId])
+  @@index([shopId, createdAt])
+}
+
+model AvocadoEntry {
+  grams     Int?
+  remaining Int?
+  batchId   String?
+  id        String      @id @default(cuid())
+  shopId    String
+  userId    String
+  requestId String
+  kind      String
+  amount    Int
+  payment   String
+  note      String
+  createdAt DateTime    @default(now())
+  shop      AvocadoShop @relation(fields: [shopId], references: [id])
+  user      User        @relation(fields: [userId], references: [id])
 
   @@unique([shopId, userId, requestId])
   @@index([shopId, createdAt])
